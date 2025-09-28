@@ -6,18 +6,22 @@ import { internal } from "./_generated/api";
 // Create sale
 export const createSale = mutation({
   args: {
-    items: v.array(v.object({
-      itemId: v.id("items"),
-      variantId: v.optional(v.string()),
-      qty: v.number(),
-      unitType: v.union(v.literal("carton"), v.literal("piece")),
-    })),
+    items: v.array(
+      v.object({
+        itemId: v.id("items"),
+        variantId: v.optional(v.string()),
+        qty: v.number(),
+        unitType: v.union(v.literal("carton"), v.literal("piece")),
+      })
+    ),
     paymentType: v.union(v.literal("cash"), v.literal("credit")),
-    buyer: v.optional(v.object({
-      name: v.string(),
-      phone: v.string(),
-      address: v.optional(v.string()),
-    })),
+    buyer: v.optional(
+      v.object({
+        name: v.string(),
+        phone: v.string(),
+        address: v.optional(v.string()),
+      })
+    ),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -27,7 +31,7 @@ export const createSale = mutation({
       .query("workers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    
+
     if (!worker) throw new Error("Worker not found");
 
     // Check if worker is locked
@@ -60,23 +64,28 @@ export const createSale = mutation({
       }
 
       // Get variant if specified
-      const variant = saleItem.variantId 
-        ? item.variants?.find(v => v.id === saleItem.variantId)
+      const variant = saleItem.variantId
+        ? item.variants?.find((v) => v.id === saleItem.variantId)
         : null;
 
       // Check stock availability
-      const requiredUnits = saleItem.unitType === "carton" 
-        ? saleItem.qty * (item.perCartonQty || 1)
-        : saleItem.qty;
+      const requiredUnits =
+        saleItem.unitType === "carton"
+          ? saleItem.qty * (item.perCartonQty || 1)
+          : saleItem.qty;
 
       if (item.currentStock < requiredUnits) {
-        throw new Error(`Insufficient stock for ${item.name}. Available: ${item.currentStock}, Required: ${requiredUnits}`);
+        throw new Error(
+          `Insufficient stock for ${item.name}. Available: ${item.currentStock}, Required: ${requiredUnits}`
+        );
       }
 
-      const unitPrice = saleItem.unitType === "carton" 
-        ? (variant?.sellPrice || (item as any).sellPrice || 0) * (item.perCartonQty || 1)
-        : (variant?.sellPrice || (item as any).sellPrice || 0);
-      
+      const unitPrice =
+        saleItem.unitType === "carton"
+          ? (variant?.sellPrice || (item as any).sellPrice || 0) *
+            (item.perCartonQty || 1)
+          : variant?.sellPrice || (item as any).sellPrice || 0;
+
       const itemTotal = unitPrice * saleItem.qty;
       const itemTax = itemTotal * item.taxRate;
 
@@ -162,10 +171,13 @@ export const createSale = mutation({
         } else {
           looseChange = -item.looseStock;
           remainingQty -= item.looseStock;
-          
-          const cartonsNeeded = Math.ceil(remainingQty / (item.perCartonQty || 1));
+
+          const cartonsNeeded = Math.ceil(
+            remainingQty / (item.perCartonQty || 1)
+          );
           cartonChange = -cartonsNeeded;
-          looseChange += (cartonsNeeded * (item.perCartonQty || 1)) - remainingQty;
+          looseChange +=
+            cartonsNeeded * (item.perCartonQty || 1) - remainingQty;
         }
 
         await ctx.runMutation(internal.items.updateItemStock, {
@@ -212,28 +224,32 @@ export const listSales = query({
       .query("workers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    
+
     if (!worker) throw new Error("Worker not found");
 
     // Check if worker is locked
     if (worker.locked) {
       throw new Error("Account is locked. Contact store owner.");
     }
-
-    let query = ctx.db
-      .query("sales")
-      .withIndex("by_store", (q) => q.eq("storeId", worker.storeId));
+    let query =
+      worker.role === "owner"
+        ? ctx.db
+            .query("sales")
+            .withIndex("by_store", (q) => q.eq("storeId", worker.storeId))
+        : ctx.db
+            .query("sales")
+            .withIndex("by_created_by", (q) => q.eq("createdBy", userId));
 
     if (args.paymentType) {
       query = ctx.db
         .query("sales")
-        .withIndex("by_payment_type", (q) => q.eq("paymentType", args.paymentType!))
+        .withIndex("by_payment_type", (q) =>
+          q.eq("paymentType", args.paymentType!)
+        )
         .filter((q) => q.eq(q.field("storeId"), worker.storeId));
     }
 
-    const sales = await query
-      .order("desc")
-      .take(args.limit || 50);
+    const sales = await query.order("desc").take(args.limit || 50);
 
     // Enrich with item details and worker info
     const enrichedSales = [];
@@ -277,7 +293,7 @@ export const getDailySalesSummary = query({
       .query("workers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    
+
     if (!worker) throw new Error("Worker not found");
 
     // Check if worker is locked
@@ -293,7 +309,7 @@ export const getDailySalesSummary = query({
     const sales = await ctx.db
       .query("sales")
       .withIndex("by_store", (q) => q.eq("storeId", worker.storeId))
-      .filter((q) => 
+      .filter((q) =>
         q.and(
           q.gte(q.field("createdAt"), startOfDay.getTime()),
           q.lte(q.field("createdAt"), endOfDay.getTime())

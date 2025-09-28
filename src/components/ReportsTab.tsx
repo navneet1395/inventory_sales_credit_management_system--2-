@@ -8,10 +8,14 @@ interface ReportsTabProps {
 
 export function ReportsTab({ user }: ReportsTabProps) {
   const [dateRange, setDateRange] = useState({
-    startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    endDate: new Date().toISOString().split('T')[0],
+    endDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0],
+    startDate: new Date().toISOString().split("T")[0],
   });
-  const [reportType, setReportType] = useState<"sales" | "items" | "workers">("sales");
+  const [reportType, setReportType] = useState<"sales" | "items" | "workers">(
+    "sales"
+  );
 
   const salesReport = useQuery(api.reports.getSalesReport, {
     startDate: new Date(dateRange.startDate).getTime(),
@@ -33,7 +37,9 @@ export function ReportsTab({ user }: ReportsTabProps) {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Reports & Analytics</h2>
+        <h2 className="text-xl font-semibold text-gray-900">
+          Reports & Analytics
+        </h2>
       </div>
 
       {/* Date Range and Report Type Selector */}
@@ -46,7 +52,9 @@ export function ReportsTab({ user }: ReportsTabProps) {
             <input
               type="date"
               value={dateRange.startDate}
-              onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
+              onChange={(e) =>
+                setDateRange({ ...dateRange, startDate: e.target.value })
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -57,7 +65,9 @@ export function ReportsTab({ user }: ReportsTabProps) {
             <input
               type="date"
               value={dateRange.endDate}
-              onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
+              onChange={(e) =>
+                setDateRange({ ...dateRange, endDate: e.target.value })
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -67,7 +77,9 @@ export function ReportsTab({ user }: ReportsTabProps) {
             </label>
             <select
               value={reportType}
-              onChange={(e) => setReportType(e.target.value as "sales" | "items" | "workers")}
+              onChange={(e) =>
+                setReportType(e.target.value as "sales" | "items" | "workers")
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="sales">Sales Report</option>
@@ -87,11 +99,9 @@ export function ReportsTab({ user }: ReportsTabProps) {
       {reportType === "sales" && (
         <SalesReportContent salesReport={salesReport} />
       )}
-      
-      {reportType === "items" && (
-        <TopItemsReportContent topItems={topItems} />
-      )}
-      
+
+      {reportType === "items" && <TopItemsReportContent topItems={topItems} />}
+
       {reportType === "workers" && (
         <WorkerActivityReportContent workerActivity={workerActivity} />
       )}
@@ -108,9 +118,18 @@ function SalesReportContent({ salesReport }: { salesReport: any }) {
     );
   }
 
-  const totalSales = salesReport.reduce((sum: number, item: any) => sum + item.totalSales, 0);
-  const totalCash = salesReport.reduce((sum: number, item: any) => sum + item.cashSales, 0);
-  const totalCredit = salesReport.reduce((sum: number, item: any) => sum + item.creditSales, 0);
+  const totalSales = salesReport.reduce(
+    (sum: number, item: any) => sum + item.totalSales,
+    0
+  );
+  const totalCash = salesReport.reduce(
+    (sum: number, item: any) => sum + item.cashSales,
+    0
+  );
+  const totalCredit = salesReport.reduce(
+    (sum: number, item: any) => sum + item.creditSales,
+    0
+  );
 
   return (
     <div>
@@ -162,7 +181,9 @@ function SalesReportContent({ salesReport }: { salesReport: any }) {
       {/* Daily Sales Table */}
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h3 className="text-lg font-medium text-gray-900">Daily Sales Breakdown</h3>
+          <h3 className="text-lg font-medium text-gray-900">
+            Daily Sales Breakdown
+          </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -281,7 +302,11 @@ function TopItemsReportContent({ topItems }: { topItems: any }) {
   );
 }
 
-function WorkerActivityReportContent({ workerActivity }: { workerActivity: any }) {
+function WorkerActivityReportContent({
+  workerActivity,
+}: {
+  workerActivity: any;
+}) {
   if (!workerActivity) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -293,7 +318,9 @@ function WorkerActivityReportContent({ workerActivity }: { workerActivity: any }
   return (
     <div className="bg-white rounded-lg shadow">
       <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-lg font-medium text-gray-900">Worker Activity Report</h3>
+        <h3 className="text-lg font-medium text-gray-900">
+          Worker Activity Report
+        </h3>
       </div>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
@@ -326,11 +353,13 @@ function WorkerActivityReportContent({ workerActivity }: { workerActivity: any }
                   {worker.workerName}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    worker.workerRole === "owner" 
-                      ? "bg-purple-100 text-purple-800" 
-                      : "bg-blue-100 text-blue-800"
-                  }`}>
+                  <span
+                    className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      worker.workerRole === "owner"
+                        ? "bg-purple-100 text-purple-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
                     {worker.workerRole}
                   </span>
                 </td>
